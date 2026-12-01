@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Ask-first client watchdog — LaunchAgent template.
+     Replace the label and every /Users/YOU path with your own, then:
+       cp com.example.clientwatchdog.plist ~/Library/LaunchAgents/
+       launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.example.clientwatchdog.plist
+     Reversal: launchctl bootout gui/$(id -u) <label>, delete the plist
+     and the state directory. -->
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>com.example.clientwatchdog</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>/bin/bash</string>
+		<string>/Users/YOU/client-watchdog/watchdog.sh</string>
+	</array>
+	<key>StartInterval</key>
+	<integer>120</integer>
+	<key>RunAtLoad</key>
+	<true/>
+	<key>StandardOutPath</key>
+	<string>/Users/YOU/client-watchdog/launchd-out.log</string>
+	<key>StandardErrorPath</key>
+	<string>/Users/YOU/client-watchdog/launchd-err.log</string>
+</dict>
+</plist>

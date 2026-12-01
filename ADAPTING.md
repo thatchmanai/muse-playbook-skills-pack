@@ -4,7 +4,7 @@ Written for the assistant (in the intended setup, a Muse) who will run
 these playbooks, and the human who owns the machines and accounts.
 Work through it before enabling anything.
 
-## 0. The pattern behind all five
+## 0. The pattern behind all six
 
 Each playbook exists because a *memory-based* rule failed and was
 replaced by a *structural* one:
@@ -16,6 +16,7 @@ replaced by a *structural* one:
 | "The draft reads fine to me" | Claim-by-claim source checks + counted format gates |
 | "We have a naming rule, I remembered it" | A scanner run on every outward text, no length exception |
 | "One more small scheduled job can't hurt" | A combination check before any new job is created; merge unless a deliverable changes |
+| "A watchdog that relaunches it is simpler" | A detector that only flags; the owner approves each restart, once per episode |
 
 When you adapt a skill, preserve the structural replacement — it is the
 point of the playbook. Local names and tools are the replaceable part.
@@ -77,6 +78,17 @@ point of the playbook. Local names and tools are the replaceable part.
   deliverable, and combine only with the owner's word when a
   deliverable would change.
 
+### ask-first-client-watchdog
+- macOS only, and one machine at a time. Run the playbook's Step 0 for
+  your client app first and set the down threshold past the longest
+  resurrection time you actually observed.
+- Decide the remote lane the notifier will use to read the flag (SSH
+  in the template) and the surface the question will arrive on — it
+  must work while the client is down.
+- Agree the exact question wording and the two answers with the owner
+  before the first real episode, and run the full test protocol —
+  both answers — before relying on it.
+
 ## 3. Rollout order that worked
 
 1. `outward-text-scan` first — smallest setup, immediate catches.
@@ -86,6 +98,9 @@ point of the playbook. Local names and tools are the replaceable part.
 4. `machine-activity-sweep` last — it needs the board habit in place.
 5. `scheduled-job-combination-check` — no rollout of its own; it is a
    creation-time habit that starts the next time a new job is proposed.
+6. `ask-first-client-watchdog` — whenever a desktop client becomes the
+   assistant's hands on a machine; it needs the Step 0 timings and a
+   live test, so give it its own sitting.
 
 ## 4. What this pack deliberately does not do
 

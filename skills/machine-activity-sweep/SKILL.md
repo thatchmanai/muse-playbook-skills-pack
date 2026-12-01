@@ -31,6 +31,30 @@ picture.
    activity; verify against the steps below, and treat a claim older
    than your stale threshold (reference: 2 hours) with no matching live
    activity as stale.
+0b. **The owner's active machine:** check which machine the owner is
+   actively using — the device a request originates from, where their
+   recent messages come from, or visible active use found in the
+   sweep. Do not claim that machine if another machine can do the
+   job; prefer a machine dedicated to the assistant, or any other
+   free machine, first. If the owner's active machine is genuinely
+   the only option (for example, a signed-in profile or tool that
+   lives only there), surface the conflict to the owner *before*
+   claiming it and let them choose. A routing default — such as a
+   browser integration that defaults to the machine in front of the
+   owner — is not a reason to claim their active machine.
+0c. **The agent's browser, named explicitly:** machine choice is only
+   half the routing decision — the browser on that machine is the
+   other half. Keep a designated browser build for agent work (for
+   example, a Chrome channel build such as Canary), separate from the
+   owner's personal browser, and treat the owner's personal browser
+   as theirs alone. Every delegation for web work on a machine must
+   name the browser explicitly; never leave the choice unset, because
+   platform defaults can silently route the work into the owner's
+   personal browser — on the very machine in front of them. If the
+   designated browser demonstrably cannot do the job (no usable
+   signed-in session there, the site blocks it, a needed profile
+   lives only in the personal browser), stop and surface that to the
+   owner *before* touching the personal browser — no silent fallback.
 1. **Subagents:** list running child/background agents — note every
    running item, its owner (which chat, or which scheduled job), and
    what it touches. Cloud-only work (web research, browser tasks) is

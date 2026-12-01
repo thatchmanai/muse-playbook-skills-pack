@@ -24,8 +24,10 @@ to include.
 
 ## The scanner
 
-`scripts/outward-scan.sh` counts the lines matching each of your terms in a file
-(or stdin) and prints a per-term table plus a PASS/BLOCKED result:
+`scripts/outward-scan.sh` counts the occurrences of each of your terms in a
+file (or stdin) — case-insensitively, with whitespace normalized to a single
+line first, so a phrase split across lines matches too — and prints a
+per-term table plus a PASS/BLOCKED result:
 
 - **FAIL terms** — must never appear (internal codenames, private
   nicknames, embargoed names). Any hit exits non-zero.

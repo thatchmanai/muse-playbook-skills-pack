@@ -1,8 +1,8 @@
 # Muse Playbook Skills Pack
 
-Five working playbooks, generalized from a production setup where one
+Six working playbooks, generalized from a production setup where one
 assistant runs many parallel chats, scheduled jobs, and subagents against
-shared machines and accounts — and kept re-learning the same five lessons
+shared machines and accounts — and kept re-learning the same six lessons
 the hard way until each one became a written procedure with a mechanical
 check.
 
@@ -12,7 +12,7 @@ files, but the procedures themselves are assistant-agnostic — any agent
 that can read a checklist and call tools can run them. See `ADAPTING.md`
 for how to wire them into your setup.
 
-## The five playbooks
+## The six playbooks
 
 ### 1. `machine-activity-sweep` — never miss work running on your machines
 
@@ -81,6 +81,22 @@ nothing.
 *Prevents:* a scheduled fleet that quietly grows until background jobs,
 not interactive work, consume the usage budget.
 
+### 6. `ask-first-client-watchdog` — the watchdog detects; only the owner starts
+
+If the assistant works through a desktop client app, a watchdog that
+relaunches the app whenever it exits will eventually undo the owner's
+deliberate close — mid-presentation, say — and on macOS it is usually
+redundant anyway, because the platform resurrects always-on clients on
+its own. This playbook checks that platform behavior first, then builds
+the watchdog the other way around: a detector that raises a flag past
+the resurrection window, a notifier that asks the owner once per episode
+("closed or crashed — would you like me to restart it?"), and a start
+that happens only on the owner's yes. Ships with the detector
+script, LaunchAgent plist, and notifier templates.
+
+*Prevents:* automation overriding the owner's deliberate close; a dead
+client going unnoticed for hours; repeated nagging about one outage.
+
 ## Layout
 
 ```
@@ -92,6 +108,10 @@ skills/
   outward-text-scan/scripts/outward-scan.sh      (config-driven scanner)
   outward-text-scan/scan-terms.example.conf      (example term config)
   scheduled-job-combination-check/SKILL.md
+  ask-first-client-watchdog/SKILL.md
+  ask-first-client-watchdog/templates/watchdog.sh            (detector)
+  ask-first-client-watchdog/templates/com.example.clientwatchdog.plist
+  ask-first-client-watchdog/templates/notifier-hook.sh       (notifier)
 ADAPTING.md     — prerequisites, Muse wiring, per-skill setup decisions
 LICENSE         — MIT
 ```
@@ -104,7 +124,7 @@ LICENSE         — MIT
    needs (your machine names, your board file, your scan terms).
 3. For the outward scan, copy `scan-terms.example.conf` to
    `scan-terms.conf`, replace the example terms with your own, and run:
-   `bash skills/outward-text-scan/scripts/outward-scan.sh your-draft.txt`
+   `./skills/outward-text-scan/scripts/outward-scan.sh your-draft.txt`
 4. The skills reference each other: the closure check feeds the claims
    check; the sweep guards any machine work. Adopt one at a time if you
    prefer — each stands alone.

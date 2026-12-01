@@ -10,6 +10,18 @@
 #   outward-scan.sh -                     (read stdin)
 #   outward-scan.sh --config my-terms.conf <file>
 #
+# Matching is case-insensitive and wrap-aware: the text is
+# whitespace-normalized to a single line before scanning, so a phrase
+# split across lines and a Title Case heading match the same as inline
+# body text. Counts are occurrences ("hit(s)"), not lines.
+# Consequences, by design: terms are whitespace-normalized the same
+# way (a term's space/tab runs collapse to one space); ^ and $ in a
+# term anchor to the start/end of the whole normalized text, not to
+# lines; normalization covers ASCII whitespace only (a non-breaking
+# space inside a phrase will not match a regular space); and case
+# folding of non-ASCII letters follows the locale — use a UTF-8
+# locale if your terms contain them.
+#
 # Terms file format (see scan-terms.example.conf):
 #   [fail]            starts the FAIL section
 #   [warn]            starts the WARN section
@@ -23,7 +35,7 @@ config=""
 files=()
 while [ $# -gt 0 ]; do
   case "$1" in
-    --config) config="$2"; shift 2 ;;
+    --config) if [ $# -lt 2 ] || [ -z "$2" ]; then echo "ERROR: --config needs a non-empty file argument" >&2; exit 2; fi; config="$2"; shift 2 ;;
     *) files+=("$1"); shift ;;
   esac
 done
@@ -57,6 +69,9 @@ while IFS= read -r line || [ -n "$line" ]; do
   if [ -z "$section" ]; then
     echo "ERROR: term before any [fail]/[warn] section header in terms config $config: $trimmed" >&2; exit 2
   fi
+  # Normalize the term's whitespace like the text's, so a term typed
+  # with a double space or a tab still matches its normalized text.
+  trimmed="$(printf '%s' "$trimmed" | tr -s '[:space:]' ' ')"
   if [ "$section" = "fail" ]; then fail_terms+=("$trimmed");
   elif [ "$section" = "warn" ]; then warn_terms+=("$trimmed"); fi
 done < "$config"
@@ -82,18 +97,33 @@ for f in "${files[@]}"; do
     src="$f"; label="$f"
     if [ ! -f "$src" ]; then echo "ERROR: input file not found: $src" >&2; exit 2; fi
   fi
+  if [ ! -r "$src" ]; then echo "ERROR: input file not readable: $src" >&2; [ -n "$tmp_stdin" ] && rm -f "$tmp_stdin"; exit 2; fi
+  # Whitespace-normalized copy: every run of whitespace (including
+  # newlines) becomes one space, so wrapped phrases match.
+  norm="$(mktemp)"
+  if ! tr -s '[:space:]' ' ' < "$src" > "$norm"; then
+    echo "ERROR: could not normalize $label - scan aborted, no result" >&2
+    rm -f "$norm"; [ -n "$tmp_stdin" ] && rm -f "$tmp_stdin"; exit 2
+  fi
+  # Trim the ends: the trailing newline became a trailing space,
+  # which would stop a $-anchored term from ever matching.
+  norm_trim="$(mktemp)"
+  sed 's/^ *//; s/ *$//' "$norm" > "$norm_trim" && mv "$norm_trim" "$norm"
   echo "== $label"
   for t in "${fail_terms[@]}"; do
-    n=$(grep -cE -e "$t" -- "$src" 2>/dev/null); grc=$?
-    if [ $grc -gt 1 ]; then echo "ERROR: grep failed (exit $grc) for term /$t/ on $label - scan aborted, no result" >&2; [ -n "$tmp_stdin" ] && rm -f "$tmp_stdin"; exit 2; fi
-    echo "  FAIL-term  /$t/ : $n line(s)"
+    grep -acE -i -e "$t" -- "$norm" >/dev/null 2>&1; grc=$?
+    if [ $grc -gt 1 ]; then echo "ERROR: grep failed (exit $grc) for term /$t/ on $label - scan aborted, no result" >&2; rm -f "$norm"; [ -n "$tmp_stdin" ] && rm -f "$tmp_stdin"; exit 2; fi
+    n=$(grep -aoE -i -e "$t" -- "$norm" 2>/dev/null | wc -l | tr -d ' ')
+    echo "  FAIL-term  /$t/ : $n hit(s)"
     [ "${n:-0}" -gt 0 ] && status=1
   done
   for t in "${warn_terms[@]}"; do
-    n=$(grep -cE -e "$t" -- "$src" 2>/dev/null); grc=$?
-    if [ $grc -gt 1 ]; then echo "ERROR: grep failed (exit $grc) for term /$t/ on $label - scan aborted, no result" >&2; [ -n "$tmp_stdin" ] && rm -f "$tmp_stdin"; exit 2; fi
-    echo "  WARN-term  /$t/ : $n line(s)"
+    grep -acE -i -e "$t" -- "$norm" >/dev/null 2>&1; grc=$?
+    if [ $grc -gt 1 ]; then echo "ERROR: grep failed (exit $grc) for term /$t/ on $label - scan aborted, no result" >&2; rm -f "$norm"; [ -n "$tmp_stdin" ] && rm -f "$tmp_stdin"; exit 2; fi
+    n=$(grep -aoE -i -e "$t" -- "$norm" 2>/dev/null | wc -l | tr -d ' ')
+    echo "  WARN-term  /$t/ : $n hit(s)"
   done
+  rm -f "$norm"
   [ -n "$tmp_stdin" ] && rm -f "$tmp_stdin"
 done
 if [ "$status" -eq 0 ]; then echo "RESULT: PASS (no FAIL terms)"; else echo "RESULT: BLOCKED (FAIL terms present)"; fi

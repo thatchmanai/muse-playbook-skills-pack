@@ -90,3 +90,22 @@ themselves.
   summary said.
 - Name the wrong claim, the verified fact, and the source when
   reporting a correction.
+
+## Distill the lesson after a review or correction
+
+- A review, audit, or correction is not finished when the defect is
+  fixed. It is finished when the generalizable pattern behind it is
+  written somewhere the next session will actually read.
+- Bank each pattern in at least one durable form, strongest first: a
+  regression test in the code, a step in a checklist or playbook, a
+  standing rule in the operating notes, or a pattern note in memory.
+- One-off defects need no distillation. Patterns do: a missing value
+  that stringifies into a truthy one, a blank field read as "no"
+  instead of "unknown," a check that reports success when it loaded
+  nothing. If the same shape could recur elsewhere, it is a pattern.
+- Distill in the same turn that closes the review. A lesson left only
+  in a review transcript or a chat scroll is treated as not learned —
+  it will be paid for again.
+- When a diagnosis itself was wrong — a tool reported missing that was
+  only off the search path — bank the correction the same way, so the
+  next check starts from the verified fact.
