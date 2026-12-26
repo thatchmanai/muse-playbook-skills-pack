@@ -34,6 +34,11 @@ per-term table plus a PASS/BLOCKED result:
 - **WARN terms** — a human should look (banned quantities or phrasings,
   house jargon, superseded wordings). Counted and reported; they don't
   block by themselves.
+- **Placeholder config** — if no `scan-terms.conf` is found, the
+  scanner falls back to the bundled example config, prints
+  `RESULT: PLACEHOLDER-ONLY`, and exits 3. A placeholder run is a
+  shape check, never a pass: a gate must treat exit 3 (and any
+  result that is not a plain `RESULT: PASS`) as not passed.
 
 Terms live in a config file (`scan-terms.conf`, grep extended regexes,
 one per line, `#` comments), so the script ships clean and your real

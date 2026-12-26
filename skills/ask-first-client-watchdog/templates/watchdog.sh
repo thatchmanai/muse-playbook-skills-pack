@@ -9,12 +9,12 @@
 # either the agent restarts the app directly, or it drops the
 # restart-request file this script honors.
 #
-# Why detection-only loses nothing: on macOS, agent clients commonly
-# register with RunningBoard as always-on apps, and macOS relaunches
-# them after any exit — clean quit included — within a few minutes.
+# Why detection-only can be enough: some macOS agent clients register
+# with RunningBoard as always-on apps, and macOS relaunches them after
+# any exit — clean quit included — within a few minutes.
 # Verify that for YOUR app before relying on it (see SKILL.md, Step 0).
 # The down threshold below sits past that resurrection window, so a
-# flag means the app is genuinely stuck down. One exception observed
+# flag means the process remained absent past the threshold. One exception observed
 # in testing: after repeated rapid kills, the resurrection backs off
 # and the app can stay down — exactly the case the flag exists for.
 #
@@ -110,11 +110,13 @@ if [ -z "$pid" ]; then
   exit 0
 fi
 
-# 2) App is running: clear any flag once it also answers a probe.
+# 2) App is running and visible to System Events: clear any flag.
+#    (This is a process-visibility check, not a true in-app
+#    responsiveness test — see SKILL.md on probes and permissions.)
 if osascript -e "tell application \"System Events\" to tell process \"$APP_PROCESS\" to get name" >/dev/null 2>&1; then
   if [ -f "$FLAG" ]; then
     rm -f "$FLAG"
-    log "CLEAR — app healthy again (pid $pid)"
+    log "CLEAR — app visible again (pid $pid)"
   fi
   strikes=0; down_ticks=0; seen_pid="$pid"; save_state
   exit 0

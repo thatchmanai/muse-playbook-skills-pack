@@ -6,7 +6,7 @@ it comes back — so the obvious fix is a watchdog that relaunches it.
 That watchdog creates a worse failure: the owner closes the client
 deliberately — mid-presentation, for focus, to test something — and
 the watchdog undoes the close within minutes, every time. And on
-macOS, the relaunch half of the watchdog is usually redundant anyway.
+macOS, the relaunch half of the watchdog may already be redundant depending on the app.
 
 This playbook builds the watchdog the other way around: it detects,
 the owner decides, and a restart happens only on the owner's word.
@@ -18,7 +18,7 @@ the same question five times about one outage.
 ## Step 0 — Check Whether the Platform Already Resurrects the App
 
 Before building anything, find out whether you need a relauncher at
-all. On macOS, many agent clients register with RunningBoard as
+all. On macOS, some agent clients register with RunningBoard as
 always-on apps, and macOS relaunches them after *any* exit — clean
 quit included.
 
@@ -67,9 +67,18 @@ script every 2 minutes (`templates/watchdog.sh`,
   resurrection window you actually observed, so a brief exit never
   flags) → write the attention flag, reason `down`.
 - App running but failing a responsiveness probe on 3 consecutive
+  checks. (The shipped detector's probe is a System Events
+  process-visibility check, not a true in-app responsiveness test,
+  and it needs macOS Automation permission for System Events;
+  substitute a real probe for your app if you need one.)
   checks (~4–6 minutes, the hang case) → write the flag, reason
   `unresponsive`. Still no restart.
 - Restart-request file present → restart, consume the file, log it.
+  Trust boundary: the restart-request file is a local convenience
+  signal, not an authorization. Keep the state directory writable
+  only by the owner's own account, and treat anything that can write
+  there as already inside the owner's trust boundary; the owner's
+  yes (above) is the authorization, the file only carries it.
 - App healthy again → clear the flag and log the recovery.
 - The flag is a small key=value file: machine, reason, since_epoch,
   since, last pid. Only transitions are logged.
@@ -104,8 +113,8 @@ the rest of it.
 
 ## Why the Question Says "Closed or Crashed"
 
-Because nobody can tell the difference, and the design must not
-pretend to. A clean quit and a force kill leave identical traces —
+Because the watchdog often cannot reliably tell the difference, and the design must not
+pretend to. In the reference setup, a clean quit and a force kill left identical traces —
 no crash report, no usable log line. Genuine crashes are the
 exception: they leave crash-report dumps behind. So the honest
 question covers both, and the honest threshold is duration, not

@@ -4,7 +4,7 @@ Every scheduled job looks cheap on its own. The fleet is what costs.
 Each run of an agent job pays a fixed overhead before it does any real
 work — the agent starts, loads its context, reads its state, and writes
 its report — and that overhead is charged on every single fire. Twenty
-small jobs therefore cost far more than one job that does twenty
+small jobs can therefore cost far more than one job that does twenty
 sections of work. The failure this playbook prevents is discovering,
 well into a usage cycle, that background jobs rather than interactive
 work consumed the budget.
@@ -77,8 +77,11 @@ its own stop condition — became a single daily sweep whose body carries
 all ten as sections, each section keeping its routing and its rules.
 Four pairs of jobs that fired at the same time became four combined
 jobs. Two sub-hourly jobs were slowed to hourly. Scheduled fires fell
-from roughly 900 a day to roughly 355, a cut of about 60 percent, and no
-watch lost coverage.
+from roughly 900 a day to roughly 355, a cut of about 60 percent,
+and the post-merge check found no watch that lost coverage. (Fire
+count is not a token measure: part of that reduction came from
+slowing two sub-hourly jobs to hourly, not from merging, and actual
+token savings were not separately measured.)
 
 The audit found the savings once. This check exists so the fleet does
 not quietly grow back between audits.

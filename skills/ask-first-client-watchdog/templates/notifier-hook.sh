@@ -32,7 +32,11 @@ source "$HATCH_HOOK_RUNTIME"
 # ---- CONFIG: edit these -------------------------------------------------
 APP_PROCESS="Muse"                        # process name on the Mac, as in: pgrep -x "$APP_PROCESS"
 SSH_TARGET="user@YOUR-MAC-ADDRESS"          # e.g. a Tailscale or LAN address
-SSH_KEY="$HOME/.ssh/id_ed25519"
+# Use a DEDICATED key for this unattended lane, not your primary login
+# key; restrict it in the target's authorized_keys (forced command,
+# no forwarding, no PTY) so a leaked hook environment cannot become a
+# general shell.
+SSH_KEY="$HOME/.ssh/client-watchdog_ed25519"
 KNOWN_HOSTS="$HOME/.ssh/known_hosts"
 REMOTE_STATE_DIR="client-watchdog"          # relative to the Mac's home
 FALLBACK_SECS=240                           # down-with-no-flag before waking
@@ -100,7 +104,7 @@ if [ "$APP_STATE" = "RUNNING" ] && [ -z "$FLAG_REASON" ]; then
   [ -f "$NOTIFIED_FLAG_EPOCH" ] && write_state "$NOTIFIED_FLAG_EPOCH" ""
   [ -f "$FIRSTDOWN" ] && write_state "$FIRSTDOWN" ""
   log "client healthy" '{}'
-  silent "client running and responsive" '{}'
+  silent "client running, no attention flag" '{}'
   exit 0
 fi
 

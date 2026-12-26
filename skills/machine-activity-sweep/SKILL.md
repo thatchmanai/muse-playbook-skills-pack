@@ -75,7 +75,10 @@ picture.
 5. **External AI seats specifically:** any live consultation with
    another AI (a chat-based colleague reached through a browser or app
    on a machine) occupies that machine. If any such work is in flight,
-   assume a machine is occupied until proven otherwise.
+   assume a machine is occupied until proven otherwise. (Any
+   automated interaction with a third-party service must comply with
+   that service's terms; where the terms require it, the session is
+   human-operated.)
 
 ## Reporting
 

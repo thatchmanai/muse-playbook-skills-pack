@@ -126,5 +126,11 @@ for f in "${files[@]}"; do
   rm -f "$norm"
   [ -n "$tmp_stdin" ] && rm -f "$tmp_stdin"
 done
-if [ "$status" -eq 0 ]; then echo "RESULT: PASS (no FAIL terms)"; else echo "RESULT: BLOCKED (FAIL terms present)"; fi
+if [ "$status" -eq 0 ]; then
+  if [ "$using_placeholder" -eq 1 ]; then
+    echo "RESULT: PLACEHOLDER-ONLY (no FAIL terms in the placeholder config — this is a shape check, not a pass against your real terms)"
+    exit 3
+  fi
+  echo "RESULT: PASS (no FAIL terms)"
+else echo "RESULT: BLOCKED (FAIL terms present)"; fi
 exit $status
